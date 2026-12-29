@@ -33,3 +33,14 @@ def add_visit(request, pk):
     data.is_valid(raise_exception=True)
     data.save(restaurant=restaurant)
     return Response(data.data, status=201)
+
+@api_view(["POST"])
+def add_dish(request, pk):
+    restaurant = get_object_or_404(Restaurant, pk=pk)
+    name = str(request.data.get("name", "")).strip()
+    if not name or len(name) > 100:
+        return Response({"error": "Enter a food name (up to 100 characters)."}, status=400)
+    if restaurant.dishes.filter(name__iexact=name).exists():
+        return Response({"error": "That food is already in the list."}, status=400)
+    Dish.objects.create(restaurant=restaurant, name=name)
+    return Response({"name": name}, status=201)
