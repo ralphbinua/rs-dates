@@ -12,8 +12,12 @@ class RestaurantSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "come_back", "notes", "score", "visit_count", "dishes"]
 
     def get_dishes(self, obj):
-        return [
-            {"name": d.name, "ratings": {r.member.name: float(r.score) for r in d.ratings.all()}}
+                return [
+            {
+                "name": d.name,
+                "ordered_by": d.ordered_by,
+                "ratings": {r.member.name: float(r.score) for r in d.ratings.all()},
+            }
             for d in obj.dishes.all()
         ]
 

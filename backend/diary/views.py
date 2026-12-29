@@ -38,9 +38,12 @@ def add_visit(request, pk):
 def add_dish(request, pk):
     restaurant = get_object_or_404(Restaurant, pk=pk)
     name = str(request.data.get("name", "")).strip()
+    ordered_by = request.data.get("ordered_by")
     if not name or len(name) > 100:
         return Response({"error": "Enter a food name (up to 100 characters)."}, status=400)
+    if ordered_by not in ("ralph", "simone", "shared"):
+        return Response({"error": "Choose Ralph, Simone or Shared."}, status=400)
     if restaurant.dishes.filter(name__iexact=name).exists():
         return Response({"error": "That food is already in the list."}, status=400)
-    Dish.objects.create(restaurant=restaurant, name=name)
-    return Response({"name": name}, status=201)
+    Dish.objects.create(restaurant=restaurant, name=name, ordered_by=ordered_by)
+    return Response({"name": name, "ordered_by": ordered_by}, status=201)

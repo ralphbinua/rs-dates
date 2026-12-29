@@ -23,6 +23,12 @@ class Visit(models.Model):
 class Dish(models.Model):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name="dishes")
     name = models.CharField(max_length=100)
+    ordered_by = models.CharField(
+        max_length=6,
+        choices=[("ralph", "Ralph"), ("simone", "Simone"), ("shared", "Shared")],
+        default="shared",
+        db_default="shared",
+    )
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["restaurant", "name"], name="unique_dish")]

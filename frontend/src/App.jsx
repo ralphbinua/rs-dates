@@ -4,6 +4,13 @@ const API = (import.meta.env.DEV ? "http://localhost:8000" : "") + "/api/restaur
 const input = "w-full rounded-lg border border-pink-300 bg-white px-3 py-2";
 const button = "rounded-lg bg-pink-600 px-4 py-2 font-semibold text-white disabled:opacity-50";
 
+const tags = {
+  ralph: ["Ralph"],
+  simone: ["Simone"],
+  shared: ["Ralph", "Simone"],
+};
+const tagColor = { Ralph: "bg-sky-100 text-sky-800", Simone: "bg-pink-100 text-pink-800" };
+
 async function post(path, body) {
   const res = await fetch(API + path, {
     method: "POST",
@@ -16,8 +23,9 @@ async function post(path, body) {
   }
 }
 
-function AddForm({ path, placeholder, label, onAdded }) {
+function AddForm({ path, placeholder, label, onAdded, choose }) {
   const [name, setName] = useState("");
+  const [orderedBy, setOrderedBy] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -27,8 +35,9 @@ function AddForm({ path, placeholder, label, onAdded }) {
     setSaving(true);
     setError("");
     try {
-      await post(path, { name });
+      await post(path, choose ? { name, ordered_by: orderedBy } : { name });
       setName("");
+      setOrderedBy("");
       await onAdded();
     } catch (err) {
       setError(err.message);
@@ -41,6 +50,18 @@ function AddForm({ path, placeholder, label, onAdded }) {
     <form onSubmit={submit} className="space-y-2">
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={placeholder}
         aria-label={placeholder} required className={input} />
+      {choose && (
+        <fieldset className="flex gap-4">
+          <legend className="sr-only">Who ordered it?</legend>
+          {Object.keys(tags).map((v) => (
+            <label key={v} className="flex items-center gap-1 capitalize">
+              <input type="radio" name={`who-${path}`} value={v} required
+                checked={orderedBy === v} onChange={() => setOrderedBy(v)} />
+              {v}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <button disabled={saving} className={`${button} w-full`}>{saving ? "Adding…" : label}</button>
       {error && <p role="alert" className="text-red-700">{error}</p>}
     </form>
@@ -82,11 +103,21 @@ export default function App() {
               <div className="mt-3 space-y-3">
                 <h2 className="text-sm font-bold">FOOD ORDERED</h2>
                 {p.dishes.length === 0 ? <p>No food yet.</p> : (
-                  <ul className="list-disc pl-5">
-                    {p.dishes.map((d) => <li key={d.name}>{d.name}</li>)}
+                  <ul className="divide-y divide-pink-100">
+                    {p.dishes.map((d) => (
+                      <li key={d.name} className="flex items-center justify-between py-2">
+                        <span>{d.name}</span>
+                        <span className="flex w-24 flex-col gap-1 text-center text-sm">
+                          {tags[d.ordered_by]?.map((who) => (
+                            <span key={who} className={`rounded-full ${tagColor[who]}`}>{who}</span>
+                          ))}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                 )}
-                <AddForm path={`${p.id}/dishes/`} placeholder="Food name" label="Add food" onAdded={load} />
+                <AddForm path={`${p.id}/dishes/`} placeholder="Food name" label="Add food"
+                  onAdded={load} choose />
               </div>
             )}
           </li>
