@@ -1,1 +1,20 @@
 @import "tailwindcss";
+
+/* dark: classes now apply only with a .dark class, which we don't use */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root { color-scheme: light; }
+
+@theme {
+  --color-slate-50: #fff5f9;   /* page: blush */
+  --color-slate-200: #fbd5e5;  /* card borders */
+  --color-slate-300: #f7bdd6;  /* input borders */
+  --color-slate-500: #94637a;  /* small text */
+  --color-slate-900: #4a2a3a;  /* main text */
+
+  --color-pink-400: #f9a8cc;   /* card hover */
+  --color-pink-600: #ec4899;   /* buttons and Simone */
+  --color-pink-700: #db2777;   /* button hover */
+
+  --color-blue-600: #8b5cf6;   /* Ralph: soft violet */
+}
