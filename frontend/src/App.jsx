@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes, useParams } from "react-router-dom";
 
-const API = (import.meta.env.VITE_API_URL || "http://localhost:8000") + "/api/restaurants/";
+const API = (import.meta.env.DEV ? "http://localhost:8000" : "") + "/api/restaurants/";
 
 const card = "block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800";
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-slate-600 dark:bg-slate-800";
